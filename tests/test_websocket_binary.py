@@ -137,14 +137,14 @@ def test_malformed_binary_frame_closes_the_connection(monkeypatch):
     assert client.messages == []
 
 
-def test_connection_defaults_stay_json_and_uncompressed(monkeypatch):
+def test_connection_defaults_are_json_with_compression(monkeypatch):
     client, kwargs = connect_with(monkeypatch, FakeWebSocket())
 
-    assert (kwargs["compression"], kwargs["subprotocols"]) == (None, None)
+    assert (kwargs["compression"], kwargs["subprotocols"]) == ("deflate", None)
     assert not client.binary_negotiated
 
 
-def test_compression_setting_reaches_the_connection(monkeypatch):
-    _client, kwargs = connect_with(monkeypatch, FakeWebSocket(), compression="deflate")
+def test_compression_can_be_turned_off(monkeypatch):
+    _client, kwargs = connect_with(monkeypatch, FakeWebSocket(), compression=None)
 
-    assert kwargs["compression"] == "deflate"
+    assert kwargs["compression"] is None
