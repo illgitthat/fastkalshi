@@ -79,6 +79,14 @@ def test_truncated_frame_is_a_decode_error(cut):
         sbe.decode(DELTA_FRAME[:cut])
 
 
+def test_block_shorter_than_the_template_is_a_decode_error():
+    short = bytearray(DELTA_FRAME)
+    short[0:2] = (0).to_bytes(2, "little")
+
+    with pytest.raises(sbe.DecodeError):
+        sbe.decode(bytes(short))
+
+
 def connect_with(monkeypatch, websocket, **attributes):
     module = importlib.import_module("fastkalshi.websocket.client")
     calls = []
