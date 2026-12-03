@@ -24,6 +24,8 @@ _SIDES = {1: "yes", 2: "no"}
 _PRICES = tuple(f"{price / 10000:.4f}" for price in range(10001))
 
 SNAPSHOT, DELTA, OWNER_DELTA = 1, 2, 3
+# The fixed block of each v1 template; a later version may only append to it.
+_BLOCKS = {SNAPSHOT: 57, DELTA: 75, OWNER_DELTA: 83}
 
 
 class DecodeError(ValueError):
@@ -76,8 +78,8 @@ def decode(frame: bytes) -> dict | None:
         sid, seq, sending_ts_ms, _request_id, clock = _DELIVERY.unpack_from(frame, body)
         fields = body + _DELIVERY.size
         after = body + block
-        if after > len(frame):
-            raise DecodeError("SBE block runs past the end of the frame")
+        if block < _BLOCKS[template] or after > len(frame):
+            raise DecodeError("SBE block is short or runs past the end of the frame")
         if template == SNAPSHOT:
             present, market_id = _SNAPSHOT.unpack_from(frame, fields)
             yes, after = _levels(frame, after)
