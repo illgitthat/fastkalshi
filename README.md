@@ -168,6 +168,11 @@ fastkalshi.constants.use_prod()
 asyncio.run(Feed().run_forever())
 ```
 
+The connection uses permessage-deflate by default (`Client.compression =
+"deflate"`; set it to `None` on your subclass to turn it off). Set
+`Client.binary = True` to offer Kalshi's binary (SBE) subprotocol: order book
+frames are decoded to the same message shape as JSON.
+
 `run_forever()` reconnects and calls `on_open()` after each connection, so
 the same subscription code restores the feed. A sequence gap drops the
 out-of-sequence message and closes the socket so every subscribed market can

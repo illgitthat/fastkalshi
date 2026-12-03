@@ -59,10 +59,11 @@ class KalshiWebSocketError(RuntimeError):
 
 class Client:
     # WebSocket compression, as ``websockets.connect`` takes it: "deflate"
-    # (permessage-deflate) or None. Measured 2026-12-03 on 400 order books:
+    # (permessage-deflate, the default) or None. Measured on 400 order books:
     # 31 bytes a message against 323, 0.4 us a message to inflate, and no
-    # later arrival than an uncompressed connection.
-    compression: str | None = None
+    # later arrival than an uncompressed connection. If the server declines
+    # the extension the connection runs uncompressed.
+    compression: str | None = "deflate"
     # Offer Kalshi's binary (SBE) subprotocol. Order book frames are decoded to
     # the JSON message shape (``sbe.decode``) and go through the same checks and
     # ``on_message``; other binary frames go to ``on_binary_message``. Commands
