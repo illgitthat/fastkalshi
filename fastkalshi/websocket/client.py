@@ -5,6 +5,7 @@ from typing import Any, Literal
 import orjson
 import websockets
 from websockets.exceptions import WebSocketException
+from websockets.typing import Subprotocol
 
 from fastkalshi import constants
 from fastkalshi.auth import request_headers
@@ -86,7 +87,7 @@ class Client:
                 url,
                 additional_headers=headers,
                 compression=self.compression,
-                subprotocols=[sbe.SUBPROTOCOL] if self.binary else None,
+                subprotocols=([Subprotocol(sbe.SUBPROTOCOL)] if self.binary else None),
             ) as websocket:
                 connected = True
                 self.ws = websocket
