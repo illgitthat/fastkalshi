@@ -188,7 +188,10 @@ Old `action`, `type`, `yes_price`, and `no_price` arguments are not accepted.
 `GetExchangeAnnouncements()` is retained only to report that Kalshi removed
 the endpoint from the current specification.
 
-The recommended `external-api` hosts are used by default. The older hosts
+The recommended `external-api` hosts are used by default: `GET` requests go to
+the read host, everything else to the trading host. To send reads to the
+trading host too, set `fastkalshi.constants.READ_BASE_URL` to
+`fastkalshi.constants.BASE_URL` after choosing the environment. The older hosts
 remain available through `use_legacy_demo()` and `use_legacy_prod()`.
 
 ## References
