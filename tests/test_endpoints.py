@@ -42,7 +42,7 @@ def test_live_event_discovery_uses_current_filters(recorded_request):
     call = recorded_request.call_args
     assert call.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/events",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/events",
     )
     assert call.kwargs["params"] == {
         "limit": 200,
@@ -101,7 +101,10 @@ def test_portfolio_warmup_uses_mutation_session(monkeypatch):
     assert read_request.call_count == 0
     assert write_request.call_count == 1
     # The balance endpoint's own 1/s bucket stays free for real balance reads.
-    assert "portfolio/balance" not in write_request.call_args.args[1]
+    url = write_request.call_args.args[1]
+    assert "portfolio/balance" not in url
+    # Reads have their own host; this one must reach the host orders go to.
+    assert url.startswith(f"{constants.BASE_URL}/")
 
 
 def test_orderbook_request_is_authenticated(recorded_request):
@@ -110,7 +113,7 @@ def test_orderbook_request_is_authenticated(recorded_request):
     call = recorded_request.call_args
     assert call.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTEST/orderbook",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/markets/KXTEST/orderbook",
     )
     assert call.kwargs["headers"]["X-Test-Auth"].startswith("GET ")
     assert call.kwargs["params"] == {"depth": 1}
@@ -352,7 +355,7 @@ def test_milestone_live_data_uses_preferred_endpoint(recorded_request):
     call = recorded_request.call_args
     assert call.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/live_data/milestone/milestone-1",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/live_data/milestone/milestone-1",
     )
     assert call.kwargs["params"] == {"include_player_stats": "true"}
 
@@ -375,7 +378,7 @@ def test_structured_targets_support_repeated_ids_and_filters(recorded_request):
     call = recorded_request.call_args
     assert call.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/structured_targets",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/structured_targets",
     )
     assert call.kwargs["params"] == {
         "ids": ["team-1", "team-2"],
@@ -406,7 +409,7 @@ def test_event_live_data_uses_event_endpoint(recorded_request):
     call = recorded_request.call_args
     assert call.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/live_data/events/KXEVENT",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/live_data/events/KXEVENT",
     )
     assert call.kwargs["params"] == {"range": "game"}
 
@@ -416,7 +419,7 @@ def test_event_metadata_uses_native_endpoint(recorded_request):
 
     assert recorded_request.call_args.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/events/KXEVENT/metadata",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/events/KXEVENT/metadata",
     )
 
 
@@ -425,7 +428,7 @@ def test_user_data_timestamp_uses_exchange_endpoint(recorded_request):
 
     assert recorded_request.call_args.args[:2] == (
         "GET",
-        "https://external-api.demo.kalshi.co/trade-api/v2/exchange/user_data_timestamp",
+        "https://external-api-read.demo.kalshi.co/trade-api/v2/exchange/user_data_timestamp",
     )
 
 

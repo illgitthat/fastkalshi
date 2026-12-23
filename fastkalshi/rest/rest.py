@@ -3,6 +3,8 @@ from typing import Any
 import orjson
 import requests
 
+from fastkalshi.constants import read_url
+
 SESSION = requests.Session()
 WRITE_SESSION = requests.Session()
 DEFAULT_TIMEOUT = 10.0
@@ -170,6 +172,9 @@ def get(
     timeout: RequestTimeout = DEFAULT_TIMEOUT,
     **kwargs,
 ):
+    """GET from the read host, or from the URL as given with a ``session``."""
+    if session is None:
+        url = read_url(url)
     return request(
         "GET",
         url,
