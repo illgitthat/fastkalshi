@@ -1,6 +1,6 @@
 from unittest.mock import Mock
 
-import orjson
+import meteorjson as orjson
 import pytest
 import requests
 

@@ -2,7 +2,7 @@ import asyncio
 import logging
 from typing import Any, Literal
 
-import orjson
+import meteorjson as orjson
 import websockets
 from websockets.exceptions import WebSocketException
 from websockets.typing import Subprotocol
